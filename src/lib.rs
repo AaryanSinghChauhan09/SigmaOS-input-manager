@@ -167,10 +167,7 @@ impl InputManager {
             InputManagerState::new()
         };
 
-        Ok(Self {
-            state,
-            state_path,
-        })
+        Ok(Self { state, state_path })
     }
 
     /// Saves the current state.

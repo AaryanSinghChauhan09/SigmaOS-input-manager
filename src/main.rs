@@ -48,7 +48,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "trackpoint" => InputDeviceType::Trackpoint,
                 "tablet" => InputDeviceType::Tablet,
                 _ => {
-                    eprintln!("Invalid device type. Use: keyboard, mouse, touchpad, trackpoint, tablet");
+                    eprintln!(
+                        "Invalid device type. Use: keyboard, mouse, touchpad, trackpoint, tablet"
+                    );
                     process::exit(1);
                 }
             };
@@ -77,7 +79,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let devices = manager.list_devices();
             println!("Input Devices:");
             for device in devices {
-                println!("  {}: {} ({:?}) - {:?}", device.id, device.name, device.device_type, device.status);
+                println!(
+                    "  {}: {} ({:?}) - {:?}",
+                    device.id, device.name, device.device_type, device.status
+                );
             }
             Ok(())
         }
@@ -158,7 +163,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let devices = manager.detect_devices()?;
             println!("Detected devices:");
             for device in devices {
-                println!("  {}: {} ({:?})", device.id, device.name, device.device_type);
+                println!(
+                    "  {}: {} ({:?})",
+                    device.id, device.name, device.device_type
+                );
             }
             Ok(())
         }
