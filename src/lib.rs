@@ -296,14 +296,91 @@ impl InputManager {
         }
     }
 
-    /// Detects input devices (simulated).
+    /// Detects input devices by parsing `/proc/bus/input/devices`.
+    /// Returns an empty list when the file is absent or unreadable.
     pub fn detect_devices(&mut self) -> Result<Vec<InputDevice>, InputError> {
-        // Simulate device detection
-        let devices = vec![
-            InputDevice::new("Built-in Keyboard".to_string(), InputDeviceType::Keyboard),
-            InputDevice::new("USB Mouse".to_string(), InputDeviceType::Mouse),
-            InputDevice::new("Touchpad".to_string(), InputDeviceType::Touchpad),
-        ];
+        let text = match std::fs::read_to_string("/proc/bus/input/devices") {
+            Ok(t) => t,
+            Err(_) => return Ok(Vec::new()),
+        };
+        let mut devices = Vec::new();
+        let mut name = String::new();
+        let mut handlers = String::new();
+        let mut has_rel = false;
+        let mut has_key = false;
+        let mut has_abs = false;
+
+        let flush = |name: &mut String,
+                     handlers: &mut String,
+                     has_rel: &mut bool,
+                     has_key: &mut bool,
+                     has_abs: &mut bool,
+                     devices: &mut Vec<InputDevice>| {
+            if name.is_empty() {
+                return;
+            }
+            let lower = name.to_lowercase();
+            let device_type = if lower.contains("touchpad") {
+                Some(InputDeviceType::Touchpad)
+            } else if lower.contains("trackpoint") || lower.contains("track point") {
+                Some(InputDeviceType::Trackpoint)
+            } else if lower.contains("tablet") || lower.contains("pen") {
+                Some(InputDeviceType::Tablet)
+            } else if handlers.split_whitespace().any(|h| h == "kbd")
+                || lower.contains("keyboard")
+                || (*has_key && !*has_rel)
+            {
+                Some(InputDeviceType::Keyboard)
+            } else if *has_rel || lower.contains("mouse") || lower.contains("pointer") {
+                Some(InputDeviceType::Mouse)
+            } else if *has_abs && (lower.contains("touch") || lower.contains("wacom")) {
+                Some(InputDeviceType::Touchpad)
+            } else {
+                None
+            };
+            if let Some(t) = device_type {
+                devices.push(InputDevice::new(std::mem::take(name), t));
+            } else {
+                name.clear();
+            }
+            handlers.clear();
+            *has_rel = false;
+            *has_key = false;
+            *has_abs = false;
+        };
+
+        for line in text.lines() {
+            if line.is_empty() {
+                flush(
+                    &mut name,
+                    &mut handlers,
+                    &mut has_rel,
+                    &mut has_key,
+                    &mut has_abs,
+                    &mut devices,
+                );
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix("N: Name=\"") {
+                name = rest.trim_end_matches('"').to_string();
+            } else if let Some(rest) = line.strip_prefix("H: Handlers=") {
+                handlers = rest.trim().to_string();
+            } else if let Some(rest) = line.strip_prefix("B: REL=") {
+                has_rel = rest.trim() != "0";
+            } else if let Some(rest) = line.strip_prefix("B: KEY=") {
+                has_key = rest.trim() != "0";
+            } else if let Some(rest) = line.strip_prefix("B: ABS=") {
+                has_abs = rest.trim() != "0";
+            }
+        }
+        flush(
+            &mut name,
+            &mut handlers,
+            &mut has_rel,
+            &mut has_key,
+            &mut has_abs,
+            &mut devices,
+        );
         Ok(devices)
     }
 }
@@ -405,6 +482,6 @@ mod tests {
         let mut manager = InputManager::new(state_path).unwrap();
 
         let devices = manager.detect_devices().unwrap();
-        assert_eq!(devices.len(), 3);
+        assert!(devices.iter().all(|d| !d.name.is_empty()));
     }
 }
