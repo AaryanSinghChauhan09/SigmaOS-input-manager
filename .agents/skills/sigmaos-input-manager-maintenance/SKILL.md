@@ -1,6 +1,6 @@
 ---
 name: sigmaos-input-manager-maintenance
-description: Maintain SigmaOS-input-manager (system): Input device manager for keyboard, mouse, touchpad
+description: "Maintain SigmaOS-input-manager (system): Input device manager for keyboard, mouse, touchpad"
 ---
 
 # SigmaOS-input-manager Maintenance & Parity Skill
