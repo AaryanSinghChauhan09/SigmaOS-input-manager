@@ -6,7 +6,7 @@ Input device manager for keyboard, mouse, touchpad
 
 SigmaOS-input-manager is a SigmaOS component. 
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-input-manager`
 
 **Depends on:** (none)
 
