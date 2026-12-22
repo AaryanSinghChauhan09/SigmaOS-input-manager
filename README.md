@@ -35,5 +35,5 @@ sigmaos-input-manager set-setting <device-id> dpi 1600
 
 ## See Also
 
-- [SigmaOS-kernel](https://github.com/AaryanSinghChauhan09/SigmaOS-kernel)
-- [SigmaOS-power-manager](https://github.com/AaryanSinghChauhan09/SigmaOS-power-manager)
+- [SigmaOS-kernel](https://github.com/AaryanSinghChauhan09/SigmaOS-kernel) — Kernel component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
+- [SigmaOS-power-manager](https://github.com/AaryanSinghChauhan09/SigmaOS-power-manager) — Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends
