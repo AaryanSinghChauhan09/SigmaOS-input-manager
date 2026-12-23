@@ -5,6 +5,7 @@ edition = "2021"
 authors = ["Aaryan Singh Chauhan"]
 description = "Input device manager for keyboard, mouse, touchpad"
 license = "GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-input-manager"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
