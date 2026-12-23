@@ -33,6 +33,11 @@ sigmaos-input-manager enable <device-id>
 sigmaos-input-manager set-setting <device-id> dpi 1600
 ```
 
+## What's next
+
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-kernel](https://github.com/AaryanSinghChauhan09/SigmaOS-kernel) — Kernel component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
